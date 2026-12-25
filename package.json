@@ -1,0 +1,25 @@
+{
+  "name": "ai-sdet-playwright-framework",
+  "version": "1.0.0",
+  "description": "Senior SDET TypeScript + Playwright framework with component/page objects, API+UI, axe a11y, sharding, traceability tagging, AI-draft review checklist, and deterministic failure triage.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sut": "node sut/server.mjs",
+    "typecheck": "tsc --noEmit",
+    "test:unit": "node --import tsx --test tests/unit/*.test.ts",
+    "test:e2e": "playwright test",
+    "test:a11y": "playwright test tests/a11y",
+    "test:api": "playwright test tests/api",
+    "test:all": "npm run typecheck && npm run test:unit && npm run test:e2e",
+    "triage": "node --import tsx src/triage/cli.ts",
+    "traceability": "node --import tsx src/traceability/cli.ts"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.2",
+    "@playwright/test": "^1.51.1",
+    "@types/node": "^22.13.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}

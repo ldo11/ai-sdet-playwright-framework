@@ -1,0 +1,42 @@
+{
+  "project": "ai-sdet-playwright-framework",
+  "version": "1.0.0",
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "title": "Authenticated access via API session token or cookie",
+      "priority": "must",
+      "status": "active"
+    },
+    {
+      "id": "REQ-002",
+      "title": "Create synthetic claim with boundary and field validation",
+      "priority": "must",
+      "status": "active"
+    },
+    {
+      "id": "REQ-003",
+      "title": "Filter and search claims queue deterministically",
+      "priority": "must",
+      "status": "active"
+    },
+    {
+      "id": "REQ-004",
+      "title": "Enforce claim lifecycle status transitions (Pending/Approved/Rejected)",
+      "priority": "must",
+      "status": "active"
+    },
+    {
+      "id": "REQ-005",
+      "title": "Graceful UI error handling and recovery under backend faults",
+      "priority": "should",
+      "status": "active"
+    },
+    {
+      "id": "REQ-006",
+      "title": "WCAG 2.1 Level A/AA accessibility compliance on primary views",
+      "priority": "must",
+      "status": "active"
+    }
+  ]
+}

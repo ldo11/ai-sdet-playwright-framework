@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Synthetic Claims Review Portal</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #0369a1;
+      --primary-hover: #075985;
+      --danger: #b91c1c;
+      --success: #166534;
+      --warn: #92400e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    header h1 { margin: 0; font-size: 1.15rem; font-weight: 700; }
+    nav { display: flex; align-items: center; gap: 0.75rem; }
+    main { max-width: 1020px; margin: 1.5rem auto; padding: 0 1rem; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+    .hidden { display: none !important; }
+    label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.25rem; }
+    input, select, textarea {
+      width: 100%;
+      padding: 0.55rem 0.65rem;
+      border: 1px solid #64748b;
+      border-radius: 6px;
+      font: inherit;
+      color: var(--text);
+      background: #ffffff;
+    }
+    button {
+      font: inherit;
+      font-weight: 600;
+      padding: 0.5rem 0.95rem;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: #ffffff; color: var(--text); border-color: #64748b; }
+    .btn-danger { background: var(--danger); color: #ffffff; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.9rem; }
+    .row { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: end; }
+    .alert {
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      margin-bottom: 1rem;
+      font-weight: 500;
+    }
+    .alert-error { background: #fef2f2; color: #991b1b; border: 1px solid #fca5a5; }
+    .alert-info { background: #eff6ff; color: #1e40af; border: 1px solid #93c5fd; }
+    table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; }
+    th, td { text-align: left; padding: 0.65rem 0.5rem; border-bottom: 1px solid #e2e8f0; font-size: 0.92rem; }
+    th { background: #f1f5f9; font-weight: 700; }
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .badge-Pending { background: #fef3c7; color: #78350f; }
+    .badge-Approved { background: #dcfce7; color: #14532d; }
+    .badge-Rejected { background: #fee2e2; color: #7f1d1d; }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+    .actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Claims Review Portal <span style="font-weight:400;font-size:0.85rem;color:#cbd5e1;">(Synthetic Fixture)</span></h1>
+    <nav aria-label="Primary navigation">
+      <span id="user-greeting" class="hidden" style="font-size:0.9rem;color:#e2e8f0;"></span>
+      <button id="logout-btn" class="btn-secondary hidden" type="button">Sign out</button>
+    </nav>
+  </header>
+
+  <main>
+    <div id="global-alert" class="alert alert-error hidden" role="alert" aria-live="assertive"></div>
+    <div id="status-banner" class="alert alert-info hidden" role="status" aria-live="polite"></div>
+
+    <section id="login-view" class="card" aria-labelledby="login-heading">
+      <h2 id="login-heading" style="margin-top:0;">Sign in to Claims Review</h2>
+      <p class="muted">Use the deterministic local fixture account to access synthetic claims data (no real PHI/PII).</p>
+      <form id="login-form" novalidate style="max-width:400px;">
+        <div style="margin-bottom:0.85rem;">
+          <label for="login-email">Email</label>
+          <input id="login-email" name="email" type="email" autocomplete="username" required />
+        </div>
+        <div style="margin-bottom:1rem;">
+          <label for="login-password">Password</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required />
+        </div>
+        <button class="btn-primary" type="submit">Sign in</button>
+      </form>
+    </section>
+
+    <div id="claims-view" class="hidden">
+      <section class="card" aria-labelledby="create-claim-heading">
+        <h2 id="create-claim-heading" style="margin-top:0;">Submit New Claim</h2>
+        <form id="claim-form" novalidate>
+          <div class="grid">
+            <div>
+              <label for="claim-claimant">Claimant name</label>
+              <input id="claim-claimant" name="claimant" type="text" required placeholder="Synthetic Member D" />
+            </div>
+            <div>
+              <label for="claim-category">Category</label>
+              <select id="claim-category" name="category" required>
+                <option value="Medical">Medical</option>
+                <option value="Dental">Dental</option>
+                <option value="Vision">Vision</option>
+                <option value="Pharmacy">Pharmacy</option>
+              </select>
+            </div>
+            <div>
+              <label for="claim-amount">Amount (USD)</label>
+              <input id="claim-amount" name="amount" type="number" step="0.01" min="0.01" required placeholder="250.00" />
+            </div>
+          </div>
+          <div style="margin-top:0.85rem;">
+            <label for="claim-notes">Notes</label>
+            <input id="claim-notes" name="notes" type="text" maxlength="300" placeholder="Optional review note" />
+          </div>
+          <div style="margin-top:0.9rem;">
+            <button class="btn-primary" type="submit">Create claim</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card" aria-labelledby="claims-list-heading">
+        <div class="row" style="justify-content:space-between;align-items:center;">
+          <h2 id="claims-list-heading" style="margin:0;">Claims Queue</h2>
+          <div class="row">
+            <div>
+              <label for="filter-status">Status</label>
+              <select id="filter-status" name="status">
+                <option value="All">All</option>
+                <option value="Pending">Pending</option>
+                <option value="Approved">Approved</option>
+                <option value="Rejected">Rejected</option>
+              </select>
+            </div>
+            <div>
+              <label for="filter-search">Search</label>
+              <input id="filter-search" name="search" type="search" placeholder="Reference or claimant" />
+            </div>
+            <button id="refresh-btn" class="btn-secondary" type="button">Refresh</button>
+          </div>
+        </div>
+        <p id="claims-loading" class="muted hidden" aria-live="polite">Loading claims…</p>
+        <p id="claims-empty" class="muted hidden">No claims match the current filter.</p>
+        <table aria-label="Claims queue">
+          <thead>
+            <tr>
+              <th scope="col">Reference</th>
+              <th scope="col">Claimant</th>
+              <th scope="col">Category</th>
+              <th scope="col">Amount</th>
+              <th scope="col">Status</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="claims-tbody"></tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const loginView = document.getElementById('login-view');
+    const claimsView = document.getElementById('claims-view');
+    const globalAlert = document.getElementById('global-alert');
+    const statusBanner = document.getElementById('status-banner');
+    const userGreeting = document.getElementById('user-greeting');
+    const logoutBtn = document.getElementById('logout-btn');
+    const claimsTbody = document.getElementById('claims-tbody');
+    const claimsEmpty = document.getElementById('claims-empty');
+    const claimsLoading = document.getElementById('claims-loading');
+    const filterStatus = document.getElementById('filter-status');
+    const filterSearch = document.getElementById('filter-search');
+
+    function showError(msg) {
+      globalAlert.textContent = msg;
+      globalAlert.classList.remove('hidden');
+      statusBanner.classList.add('hidden');
+    }
+    function showStatus(msg) {
+      statusBanner.textContent = msg;
+      statusBanner.classList.remove('hidden');
+      globalAlert.classList.add('hidden');
+    }
+    function clearMessages() {
+      globalAlert.classList.add('hidden');
+      statusBanner.classList.add('hidden');
+    }
+
+    function setAuthenticated(user) {
+      if (user) {
+        loginView.classList.add('hidden');
+        claimsView.classList.remove('hidden');
+        userGreeting.textContent = `Signed in as ${user.name}`;
+        userGreeting.classList.remove('hidden');
+        logoutBtn.classList.remove('hidden');
+      } else {
+        loginView.classList.remove('hidden');
+        claimsView.classList.add('hidden');
+        userGreeting.classList.add('hidden');
+        logoutBtn.classList.add('hidden');
+      }
+    }
+
+    async function loadClaims(options = {}) {
+      if (!options.preserveMessages) clearMessages();
+      claimsLoading.classList.remove('hidden');
+      claimsEmpty.classList.add('hidden');
+      const params = new URLSearchParams();
+      if (filterStatus.value && filterStatus.value !== 'All') params.set('status', filterStatus.value);
+      if (filterSearch.value.trim()) params.set('search', filterSearch.value.trim());
+      try {
+        const res = await fetch(`/api/claims?${params.toString()}`, { credentials: 'same-origin' });
+        if (res.status === 401) {
+          setAuthenticated(null);
+          return;
+        }
+        const data = await res.json();
+        if (!res.ok) {
+          showError(data.error || 'Unable to load claims right now.');
+          return;
+        }
+        renderClaims(data.items || []);
+      } catch {
+        showError('Network error while loading claims. Please retry.');
+      } finally {
+        claimsLoading.classList.add('hidden');
+      }
+    }
+
+    function renderClaims(items) {
+      claimsTbody.innerHTML = '';
+      if (items.length === 0) {
+        claimsEmpty.classList.remove('hidden');
+        return;
+      }
+      for (const item of items) {
+        const tr = document.createElement('tr');
+        tr.dataset.claimId = item.id;
+        tr.innerHTML = `
+          <td>${escapeHtml(item.reference)}</td>
+          <td>${escapeHtml(item.claimant)}</td>
+          <td>${escapeHtml(item.category)}</td>
+          <td>$${Number(item.amount).toFixed(2)}</td>
+          <td><span class="badge badge-${escapeHtml(item.status)}">${escapeHtml(item.status)}</span></td>
+          <td class="actions"></td>
+        `;
+        const actionsCell = tr.querySelector('.actions');
+        if (item.status === 'Pending') {
+          const approveBtn = makeActionBtn('Approve', 'btn-secondary', () => updateStatus(item.id, 'Approved'), `Approve ${item.reference}`);
+          const rejectBtn = makeActionBtn('Reject', 'btn-danger', () => updateStatus(item.id, 'Rejected'), `Reject ${item.reference}`);
+          actionsCell.append(approveBtn, rejectBtn);
+        } else if (item.status === 'Rejected') {
+          actionsCell.append(makeActionBtn('Reopen', 'btn-secondary', () => updateStatus(item.id, 'Pending'), `Reopen ${item.reference}`));
+        } else {
+          const span = document.createElement('span');
+          span.className = 'muted';
+          span.textContent = 'Finalized';
+          actionsCell.append(span);
+        }
+        claimsTbody.append(tr);
+      }
+    }
+
+    function makeActionBtn(label, cls, onClick, ariaLabel) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = cls;
+      btn.textContent = label;
+      btn.setAttribute('aria-label', ariaLabel);
+      btn.addEventListener('click', onClick);
+      return btn;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    async function updateStatus(id, status) {
+      clearMessages();
+      const res = await fetch(`/api/claims/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ status })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showError(data.error || 'Failed to update claim.');
+        return;
+      }
+      showStatus(`Claim ${data.reference} updated to ${data.status}.`);
+      await loadClaims({ preserveMessages: true });
+    }
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearMessages();
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showError(data.error || 'Sign in failed.');
+        return;
+      }
+      setAuthenticated(data.user);
+      await loadClaims();
+    });
+
+    document.getElementById('claim-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearMessages();
+      const payload = {
+        claimant: document.getElementById('claim-claimant').value.trim(),
+        category: document.getElementById('claim-category').value,
+        amount: Number(document.getElementById('claim-amount').value),
+        notes: document.getElementById('claim-notes').value.trim()
+      };
+      const res = await fetch('/api/claims', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showError(data.error || 'Unable to create claim.');
+        return;
+      }
+      e.target.reset();
+      showStatus(`Claim ${data.reference} created.`);
+      await loadClaims({ preserveMessages: true });
+    });
+
+    logoutBtn.addEventListener('click', async () => {
+      await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+      setAuthenticated(null);
+      clearMessages();
+    });
+
+    filterStatus.addEventListener('change', loadClaims);
+    filterSearch.addEventListener('input', loadClaims);
+    document.getElementById('refresh-btn').addEventListener('click', loadClaims);
+
+    (async function boot() {
+      const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
+      if (res.ok) {
+        const data = await res.json();
+        setAuthenticated(data.user);
+        await loadClaims();
+      } else {
+        setAuthenticated(null);
+      }
+    })();
+  </script>
+</body>
+</html>

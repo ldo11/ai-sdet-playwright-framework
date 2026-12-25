@@ -1,0 +1,69 @@
+{
+  "suites": [
+    {
+      "title": "Claims Workflow",
+      "file": "tests/e2e/claims-workflow.spec.ts",
+      "specs": [
+        {
+          "title": "[REQ-002][TC-001] creates claim",
+          "tests": [
+            {
+              "status": "unexpected",
+              "results": [
+                {
+                  "status": "failed",
+                  "error": { "message": "Error: expect(locator).toContainText('Approved') failed" }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "[REQ-003][TC-002] filters queue",
+          "tests": [
+            {
+              "status": "unexpected",
+              "results": [
+                {
+                  "status": "failed",
+                  "error": { "message": "Error: locator.click: strict mode violation: resolved to 2 elements" }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "[REQ-005][TC-003] loads claims",
+          "tests": [
+            {
+              "status": "unexpected",
+              "results": [
+                {
+                  "status": "failed",
+                  "error": { "message": "page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:4173/claims" }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "[REQ-004][TC-004] approves claim",
+          "tests": [
+            {
+              "status": "flaky",
+              "results": [
+                {
+                  "status": "failed",
+                  "error": { "message": "Timeout 10000ms exceeded" }
+                },
+                {
+                  "status": "passed"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
