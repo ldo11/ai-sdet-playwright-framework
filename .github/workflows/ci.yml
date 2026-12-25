@@ -22,7 +22,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run test:unit
       - run: npm run triage -- fixtures/reports/sample-failures.json test-results/sample-triage.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: triage-sample
           path: test-results/sample-triage.json
@@ -43,7 +43,7 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test --shard=${{ matrix.shard }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           name: blob-report-${{ strategy.job-index }}
@@ -74,7 +74,7 @@ jobs:
           find all-blobs -path "*/blob-report/*.zip" -exec cp {} blob-report/ \;
       - name: Merge into HTML report
         run: npx playwright merge-reports --reporter=html ./blob-report
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: playwright-html-report
           path: playwright-report/
