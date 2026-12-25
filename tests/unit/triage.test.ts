@@ -81,4 +81,25 @@ describe('traceability summary builder', () => {
     assert.match(md, /REQ-001/);
     assert.match(md, /uncovered/);
   });
+
+  it('marks requirement overall status as fail when any linked test fails', () => {
+    const reqFile = {
+      project: 'demo',
+      version: '1.0.0',
+      requirements: [{ id: 'REQ-001', title: 'Auth', priority: 'must', status: 'active' }]
+    };
+    const report: PlaywrightJsonReport = {
+      suites: [
+        {
+          title: 'Suite',
+          specs: [
+            { title: '[REQ-001][TC-001] passes', tests: [{ status: 'expected' }] },
+            { title: '[REQ-001][TC-002] fails', tests: [{ status: 'unexpected' }] }
+          ]
+        }
+      ]
+    };
+    const summary = buildTraceabilitySummary(reqFile, report);
+    assert.equal(summary.rows[0]?.overall, 'fail');
+  });
 });

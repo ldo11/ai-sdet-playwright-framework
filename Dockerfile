@@ -1,9 +1,10 @@
-FROM mcr.microsoft.com/playwright:v1.51.1-noble
+FROM node:22-bookworm-slim
 
 WORKDIR /app
-COPY package.json tsconfig.json playwright.config.ts ./
-RUN npm install --no-audit --no-fund
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
 
+COPY tsconfig.json playwright.config.ts ./
 COPY sut ./sut
 COPY src ./src
 COPY tests ./tests
@@ -11,4 +12,4 @@ COPY quality ./quality
 COPY fixtures ./fixtures
 
 ENV CI=true
-CMD ["npm", "run", "test:all"]
+CMD ["sh", "-c", "npx playwright test && npm run typecheck && npm run test:unit && npm run traceability"]

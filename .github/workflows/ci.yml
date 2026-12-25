@@ -14,15 +14,16 @@ jobs:
     name: Typecheck & Unit Tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
-      - run: npm install --no-audit --no-fund
+          cache: "npm"
+      - run: npm ci --no-audit --no-fund
       - run: npm run typecheck
       - run: npm run test:unit
       - run: npm run triage -- fixtures/reports/sample-failures.json test-results/sample-triage.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: triage-sample
           path: test-results/sample-triage.json
@@ -36,14 +37,15 @@ jobs:
       matrix:
         shard: ["1/2", "2/2"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
-      - run: npm install --no-audit --no-fund
+          cache: "npm"
+      - run: npm ci --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test --shard=${{ matrix.shard }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           name: blob-report-${{ strategy.job-index }}
@@ -53,37 +55,47 @@ jobs:
           retention-days: 7
 
   merge-reports:
-    name: Merge HTML Report & Gate
+    name: Merge HTML Report & Traceability Gate
     needs: playwright
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
-      - run: npm install --no-audit --no-fund
-      - uses: actions/download-artifact@v4
+          cache: "npm"
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@v8
         with:
           path: all-blobs
           pattern: blob-report-*
           merge-multiple: false
       - name: Gather blob reports
         run: |
-          mkdir -p blob-report
+          mkdir -p blob-report test-results
           find all-blobs -path "*/blob-report/*.zip" -exec cp {} blob-report/ \;
-      - name: Merge into HTML report
-        run: npx playwright merge-reports --reporter=html ./blob-report
-      - uses: actions/upload-artifact@v4
+      - name: Merge HTML and JSON reports
+        run: |
+          npx playwright merge-reports --reporter=html ./blob-report
+          npx playwright merge-reports --reporter=json ./blob-report > test-results/merged-report.json
+      - name: Enforce REQ-to-TC traceability gate
+        run: |
+          npm run traceability -- quality/requirements.json test-results/merged-report.json test-results/traceability-summary.md
+          cat test-results/traceability-summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
         with:
-          name: playwright-html-report
-          path: playwright-report/
+          name: playwright-html-and-traceability
+          path: |
+            playwright-report/
+            test-results/traceability-summary.md
           retention-days: 14
 
-  docker-build:
-    name: Docker Build Verification
+  docker-e2e:
+    name: Docker Container Execution Gate
     needs: checks
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: docker build -t ai-sdet-playwright-framework:ci .
+      - run: docker run --rm ai-sdet-playwright-framework:ci

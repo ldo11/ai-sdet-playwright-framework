@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const baseURL = process.env.BASE_URL ?? 'http://127.0.0.1:4173';
-const isCI = Boolean(process.env.CI);
+const isCI = process.env.CI === 'true' || process.env.CI === '1';
 
 export default defineConfig({
   testDir: './tests',

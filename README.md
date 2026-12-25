@@ -6,8 +6,8 @@
 
 [![CI](https://github.com/ldo11/ai-sdet-playwright-framework/actions/workflows/ci.yml/badge.svg)](https://github.com/ldo11/ai-sdet-playwright-framework/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178c6.svg)](tsconfig.json)
-[![Playwright](https://img.shields.io/badge/Playwright-1.51-2ead33.svg)](playwright.config.ts)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6.svg)](tsconfig.json)
+[![Playwright](https://img.shields.io/badge/Playwright-1.66-2ead33.svg)](playwright.config.ts)
 
 A production-minded **TypeScript + Playwright** test automation framework built around a deterministic in-repo **Claims Review Portal** (synthetic data, zero real PHI/PII). It demonstrates layered Page/Component Objects, API-driven `storageState` auth, `page.route` fault injection, `@axe-core/playwright` WCAG A/AA checks, sharded CI reporting, `[REQ-###][TC-###]` traceability tagging, an AI-draft human review checklist, and a deterministic failure-triage CLI.
 
@@ -27,12 +27,12 @@ UI automation suites commonly suffer from four recurring failure modes:
 
 ```mermaid
 flowchart LR
-  SUT["In-Repo Claims SUT<br/>(sut/server.mjs · SPA + REST)"] --> SETUP["API Auth Setup<br/>(storageState)"]
-  SETUP --> SUITE["Playwright Shards (1/2 · 2/2)<br/>UI · API · Network Mock · Axe A11y"]
-  POM["Pages · Components<br/>Fixtures · Factories"] --> SUITE
-  SUITE --> OUT["Blob / HTML / JSON / JUnit<br/>Trace · Video · Screenshot"]
-  OUT --> TRIAGE["Deterministic Triage CLI<br/>(product · test · env · flaky)"]
-  OUT --> TRACE["Traceability Summary<br/>(REQ → TC → Result)"]
+  SUT["In-Repo Claims SUT (SPA + REST)"] --> SETUP["API Auth Setup (storageState)"]
+  SETUP --> SUITE["Playwright Shards (1/2 & 2/2) · UI · API · Mock · Axe A11y"]
+  POM["Pages · Components · Fixtures · Factories"] --> SUITE
+  SUITE --> OUT["Blob / HTML / JSON / JUnit + Failure Traces"]
+  OUT --> TRIAGE["Deterministic Triage CLI (product · test · env · flaky)"]
+  OUT --> TRACE["Traceability Gate (REQ -> TC -> Result)"]
   REQ["quality/requirements.json"] --> TRACE
 ```
 
@@ -79,8 +79,8 @@ docker run --rm ai-sdet-playwright-framework
 - **Network Resilience (`tests/e2e/network-resilience.spec.ts`):** 2 tests using `page.route` for HTTP 503 recovery and delayed loading state.
 - **Accessibility (`tests/a11y/accessibility.spec.ts`):** 2 `@axe-core/playwright` WCAG 2.1 A/AA gates (login + authenticated claims views).
 - **API Contract (`tests/api/claims-api.spec.ts`):** 4 direct REST checks (401 auth gate, negative/boundary 400s, invalid transition 409, clean 404).
-- **Triage & Traceability Unit Tests (`tests/unit/triage.test.ts`):** 4 unit tests validating all 4 triage buckets (`product-defect`, `test-defect`, `environment`, `flaky`), fallback rules, and orphan/unknown REQ detection.
-- **CI Artifacts:** Sharded Playwright blob reports merged into a downloadable HTML report, plus `triage-sample` JSON artifact.
+- **Triage & Traceability Unit Tests (`tests/unit/triage.test.ts`):** 5 unit tests validating all 4 triage buckets (`product-defect`, `test-defect`, `environment`, `flaky`), fallback rules, orphan/unknown REQ detection, and failed-requirement status aggregation.
+- **CI Quality Gates:** Sharded Playwright blob reports merged into HTML + JSON reports, enforced `REQ → TC` traceability gate in GitHub Actions step summaries, and end-to-end containerized test execution (`docker build` + `docker run`).
 
 ---
 

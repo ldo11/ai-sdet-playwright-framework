@@ -18,18 +18,18 @@
   <text x="80" y="290" font-family="ui-sans-serif, system-ui, sans-serif" font-size="28" fill="#cbd5e1">TypeScript · Playwright · Component/Page Objects · API + UI</text>
   <text x="80" y="334" font-family="ui-sans-serif, system-ui, sans-serif" font-size="28" fill="#cbd5e1">WCAG Axe A11y · Sharded CI · Deterministic Failure Triage</text>
 
-  <g transform="translate(80, 410)" font-family="ui-monospace, Menlo, monospace" font-size="20" fill="#e2e8f0">
-    <rect x="0" y="0" width="230" height="58" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-    <text x="115" y="36" text-anchor="middle">REQ → TC → Result</text>
+  <g transform="translate(80, 410)" font-family="ui-monospace, Menlo, monospace" font-size="18" fill="#e2e8f0">
+    <rect x="0" y="0" width="240" height="58" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+    <text x="120" y="36" text-anchor="middle">REQ → TC → Result</text>
 
-    <rect x="255" y="0" width="230" height="58" rx="10" fill="#1e293b" stroke="#34d399" stroke-width="2"/>
-    <text x="370" y="36" text-anchor="middle">Offline Triage CLI</text>
+    <rect x="260" y="0" width="245" height="58" rx="10" fill="#1e293b" stroke="#34d399" stroke-width="2"/>
+    <text x="382" y="36" text-anchor="middle">Offline Triage CLI</text>
 
-    <rect x="510" y="0" width="250" height="58" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-    <text x="635" y="36" text-anchor="middle">Zero External Flake</text>
+    <rect x="525" y="0" width="255" height="58" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+    <text x="652" y="36" text-anchor="middle">Zero External Flake</text>
 
-    <rect x="785" y="0" width="230" height="58" rx="10" fill="#1e293b" stroke="#34d399" stroke-width="2"/>
-    <text x="900" y="36" text-anchor="middle">AI Review Checklist</text>
+    <rect x="800" y="0" width="255" height="58" rx="10" fill="#1e293b" stroke="#34d399" stroke-width="2"/>
+    <text x="927" y="36" text-anchor="middle">AI Review Checklist</text>
   </g>
 
   <text x="80" y="575" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22" fill="#94a3b8">Luat Do · Senior SDET · AI-Augmented Quality Engineering · MIT License</text>

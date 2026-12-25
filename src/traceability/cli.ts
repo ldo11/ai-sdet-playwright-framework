@@ -18,9 +18,10 @@ const summary = buildTraceabilitySummary(reqFile, report);
 
 fs.mkdirSync(path.dirname(outPath), { recursive: true });
 fs.writeFileSync(outPath, renderTraceabilityMarkdown(summary), 'utf8');
+const failedReqs = summary.rows.filter((r) => r.overall === 'fail').map((r) => r.reqId);
 console.log(
-  `Traceability: ${summary.coveredRequirements}/${summary.totalRequirements} covered, ${summary.orphanRequirements.length} orphan(s) -> ${outPath}`
+  `Traceability: ${summary.coveredRequirements}/${summary.totalRequirements} covered, ${summary.orphanRequirements.length} orphan(s), ${failedReqs.length} failed -> ${outPath}`
 );
-if (summary.orphanRequirements.length > 0 || summary.unknownReqTags.length > 0) {
+if (summary.orphanRequirements.length > 0 || summary.unknownReqTags.length > 0 || failedReqs.length > 0) {
   process.exit(2);
 }
